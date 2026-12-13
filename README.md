@@ -9,6 +9,11 @@ repo นี้เก็บเฉพาะไฟล์โปรแกรม **CCU
 | `ccu-agent.exe` | โปรแกรมของสาขา (ไฟล์เดียวจบ ดับเบิลคลิกแล้วเลือก ติดตั้ง หรือ Portable) |
 | `ccu-hub.exe` | hub รวมหลายสาขา |
 | `ccu-release.json` | เลขเวอร์ชัน ขนาด และ sha256 ของไฟล์ exe ด้านบน |
+| `OSYNC.zip` | OSYNC (ระบบเกม เมนูเกม และสคริปต์บูตของเครื่องลูก) รุ่นเดียวกับ CCU Manager ตัวนี้ |
+| `OSYNC-Install.bat` / `install.ps1` | ติดตั้ง OSYNC คลิกเดียวบนเครื่องแม่ (โหลด `OSYNC.zip` ของ release ล่าสุดแล้วเปิดตัวติดตั้ง) |
+
+## ติดตั้ง OSYNC คลิกเดียว
+โหลด [OSYNC-Install.bat](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest/download/OSYNC-Install.bat) บนเครื่องแม่แล้วดับเบิลคลิก ไฟล์นี้โหลด `OSYNC.zip` ของ release ล่าสุด แตกไว้ใน `%TEMP%` แล้วเปิด Easy Install (ถามที่วาง OSYNC และตั้งค่าให้เครื่องนี้) · โปรแกรมภายนอก (Sunshine, WO Mic, VB-CABLE, Parsec ฯลฯ) ไม่อยู่ใน zip
 
 ## อัปเดตจากในโปรแกรม (ไม่ต้องใช้ GitHub token)
 ปุ่ม **การสนับสนุน** (มุมขวาบน) → **ตรวจสอบเวอร์ชันล่าสุด** อ่าน release ล่าสุดของ repo นี้
