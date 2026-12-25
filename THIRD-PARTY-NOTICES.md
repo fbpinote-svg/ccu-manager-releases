@@ -6,8 +6,8 @@ CCU Manager ใช้ซอฟต์แวร์โอเพนซอร์ส�
 CCU Manager uses open-source software and components made by others. This page lists what is inside the released files and under which license.
 The CCU Manager license ([LICENSE.md](LICENSE.md)) does not limit the rights these licenses give you.
 
-ข้อมูล ณ 20 ธ.ค. 2026 (ซอร์สหลังเวอร์ชัน 1.3.43 ที่รวมชุด AI ไว้ใน exe แล้ว รายการไลบรารีอ่านจาก `Cargo.lock` และ `package-lock.json`) ตัวเลขอาจเปลี่ยนเล็กน้อยในแต่ละเวอร์ชัน
-As of 20 Dec 2026 (source after version 1.3.43, with the AI pack embedded in the exe; library lists read from `Cargo.lock` and `package-lock.json`). Counts may change slightly between versions.
+ข้อมูล ณ 25 ธ.ค. 2026 (เวอร์ชัน 1.3.61 · รายการไลบรารีอ่านจาก `Cargo.lock` และ `package-lock.json` เมื่อ 20 ธ.ค. หลังเวอร์ชัน 1.3.43 และเทียบซ้ำกับเวอร์ชัน 1.3.61 แล้ว: ไม่มีไลบรารีเพิ่มหรือหาย เวอร์ชันของ Node.js, 9router และ FreeLLMAPI ในชุด AI เท่าเดิม) ตัวเลขอาจเปลี่ยนเล็กน้อยในแต่ละเวอร์ชัน
+As of 25 Dec 2026 (version 1.3.61; library lists read from `Cargo.lock` and `package-lock.json` on 20 Dec after version 1.3.43 and compared again with version 1.3.61: no library added or removed, and the Node.js, 9router and FreeLLMAPI versions of the AI pack are the same). Counts may change slightly between versions.
 
 ## 1. ภาพรวม / Summary
 
@@ -20,7 +20,7 @@ As of 20 Dec 2026 (source after version 1.3.43, with the AI pack embedded in the
 | Node.js 24.24.0 | ชุด AI ใน `ccu-agent.exe` | MIT (+ สัญญาของส่วนประกอบภายใน Node.js ในไฟล์ `node-LICENSE.txt`) |
 | 9router 0.6.1 + แพ็กเกจที่ต้องใช้ 63 ตัว | ชุด AI ใน `ccu-agent.exe` | MIT (ดูข้อ 4) |
 | FreeLLMAPI 0.16.72 + แพ็กเกจที่ต้องใช้ 130 ตัว | ชุด AI ใน `ccu-agent.exe` | MIT (ดูข้อ 4) |
-| smartmontools 7.5 (`smartctl.exe`) | `OSYNC\System\ThirdParty\smartmontools\` ใน zip | GPL-2.0-or-later (มีซอร์สโค้ดแนบในโฟลเดอร์เดียวกัน) |
+| smartmontools 7.5 (`smartctl.exe`) | `OSYNC\System\ThirdParty\smartmontools\` ใน zip และฝังใน `ccu-agent.exe` (ตั้งแต่ 1.3.55) | GPL-2.0-or-later (ซอร์สโค้ดแนบอยู่ใน zip ดูข้อ 5) |
 
 ชุด AI ถูกแตกจาก `ccu-agent.exe` ไปไว้ที่โฟลเดอร์ `ai\9router` / `ai\freellmapi` (หรือ `tools\` ในโหมด Portable) ตอนใช้งาน ไฟล์สัญญาอนุญาตของแต่ละแพ็กเกจอยู่ในโฟลเดอร์ `node_modules\<ชื่อแพ็กเกจ>\` ตามที่ผู้พัฒนาแพ็กเกจแจกมา
 The AI pack is unpacked from `ccu-agent.exe` into `ai\9router` / `ai\freellmapi` (or `tools\` in portable mode) when used. Each package's own license file stays in its `node_modules\<package>\` folder as its authors ship it.
@@ -65,7 +65,10 @@ Crates linked into the programs (test-only crates excluded), grouped by license.
 | sonner | 2.0.8 | MIT |
 | lucide-react (ไอคอน / icons) | 1.89.0 | ISC |
 | @fontsource/ibm-plex-sans-thai (ฟอนต์ IBM Plex Sans Thai) | 5.3.1 | SIL Open Font License 1.1 |
+| Kanit, Prompt, Chakra Petch (ฟอนต์ของเมนูเกมเครื่องลูก จาก Google Fonts · ฝังใน `ccu-menu.exe` และอยู่ในซอร์สของเมนูเดิมใน `OSYNC.zip` / game menu fonts from Google Fonts, embedded in `ccu-menu.exe` and in the old menu's source inside `OSYNC.zip`) | - | SIL Open Font License 1.1 |
 | Tailwind CSS (CSS ที่สร้างตอน build / generated CSS) | 4.x | MIT |
+
+ลิขสิทธิ์ฟอนต์ของเมนูเกม ตามไฟล์สัญญาอนุญาตของ Google Fonts / Game menu font copyrights, as stated in the Google Fonts license files: Kanit: Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) · Prompt: Copyright (c) 2015, Cadson Demak (info@cadsondemak.com) · Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) · ข้อความสัญญาอนุญาต / license text: http://scripts.sil.org/OFL
 
 ## 4. ชุดผู้ช่วย AI / AI pack (embedded in `ccu-agent.exe`)
 
@@ -107,12 +110,15 @@ Crates linked into the programs (test-only crates excluded), grouped by license.
 **ข้อควรรู้ / Note:** ผู้พัฒนา FreeLLMAPI ระบุว่าโปรเจกต์นี้ทำมาเพื่อทดลองและเรียนรู้ และการใช้บริการ AI ฟรีของผู้ให้บริการแต่ละรายผ่านโปรแกรมนี้ยังอยู่ภายใต้เงื่อนไขของผู้ให้บริการรายนั้น ร้านต้องตรวจเงื่อนไขของบัญชีที่ใช้เอง
 The FreeLLMAPI author describes it as a project for experimentation and learning, and each AI provider's terms still apply to traffic sent through it. Shops must check the terms of the accounts they use.
 
-## 5. ในไฟล์ zip (OSYNC) / In the zip (OSYNC)
+## 5. OSYNC (เกมเมนูเครื่องลูก): ในไฟล์ zip และฝังใน `ccu-agent.exe` / OSYNC (client game menu): in the zip and embedded in `ccu-agent.exe`
+
+ตั้งแต่ 1.3.58 ชุดเกมเมนูเครื่องลูก (OSYNC) ฝังอยู่ใน `ccu-agent.exe` ด้วย เพื่อให้ติดตั้งและอัปเดตได้จากในโปรแกรม ชุดที่ฝังไม่มีส่วนประกอบของผู้อื่นนอกเหนือจากที่อยู่ใน `OSYNC.zip` ของไฟล์ zip
+Since 1.3.58 the client game menu kit (OSYNC) is also embedded in `ccu-agent.exe`, so that it can be installed and updated from inside the program. The embedded kit holds no third-party part that is not also in the `OSYNC.zip` of the release zip.
 
 | ส่วนประกอบ / Component | สัญญาอนุญาต / License | หมายเหตุ / Notes |
 |---|---|---|
-| smartmontools 7.5 `smartctl.exe` (smartmontools.org) | GPL-2.0-or-later | ใช้อ่านสุขภาพดิสก์ (SMART) ของเครื่องลูก · ซอร์สโค้ด `smartmontools-7.5.tar.gz` (+ ลายเซ็น `.asc`) และ `COPYING.txt` อยู่ในโฟลเดอร์เดียวกัน · Source code and `COPYING.txt` are in the same folder |
-| `OSYNC-Console.exe`, `vdd-tool.exe` | ของ CCU Manager / OSYNC | สร้างจากซอร์ส C# ที่แนบในโฟลเดอร์เดียวกัน / built from the C# source in the same folder |
+| smartmontools 7.5 `smartctl.exe` (smartmontools.org) | GPL-2.0-or-later | ใช้อ่านสุขภาพดิสก์ (SMART) ของเครื่องลูก และของเครื่องแม่ (ตั้งแต่ 1.3.55) ไม่ได้ดัดแปลง · ใน zip: ซอร์สโค้ด `smartmontools-7.5.tar.gz` (+ ลายเซ็น `.asc`) และ `COPYING.txt` อยู่ในโฟลเดอร์เดียวกัน · ที่ฝังใน `ccu-agent.exe`: มากับ `COPYING.txt` และ `SOURCE.txt` ที่บอกที่อยู่ดาวน์โหลดซอร์สโค้ดชุดเดียวกัน (ไฟล์ซอร์สไม่ได้ฝังใน exe ซอร์สฉบับเต็มอยู่ใน zip ของ release เดียวกัน) · Unmodified. In the zip, the source code and `COPYING.txt` are in the same folder. The copy embedded in `ccu-agent.exe` comes with `COPYING.txt` and a `SOURCE.txt` giving the download address of the same source archive; the full source archive is in the zip of the same release. |
+| `OSYNC-Console.exe`, `vdd-tool.exe` | ของ CCU Manager / OSYNC | สร้างจากซอร์ส C# ที่แนบในโฟลเดอร์เดียวกัน (ทั้งใน zip และในชุดที่ฝัง) / built from the C# source in the same folder (in the zip and in the embedded kit) |
 
 ## 6. โปรแกรมที่ไม่ได้แจก แต่โหลดจากแหล่งทางการเมื่อร้านสั่ง / Not shipped: fetched from the official source on request
 

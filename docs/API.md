@@ -4,9 +4,23 @@ API v1 ให้เว็บภายนอก เช่น เว็บเช�
 
 - เลือกอิมเมจและสวิตช์ความปลอดภัยก่อนลูกค้าเปิดเครื่อง
 - เปิด / รีบูต / ปิดเครื่องลูก
+- ดูว่าเครื่องกำลังรันอิมเมจอะไร เปิดมานานเท่าไร ต่อกับเครื่องแม่ทางไหน (`running`)
+- **ไม่รีข้อมูล**: เก็บไฟล์และการล็อกอินของลูกค้าไว้บนเครื่องแม่ ไฟดับก็ไม่หาย และ **โปรไฟล์ลูกค้า** ที่ย้ายไปเครื่องไหนก็ได้
+- เช็คว่าข้อมูลของลูกค้าคนก่อนถูกล้างแล้วจริง ก่อนส่งเครื่องให้คนถัดไป
+- ดูไฟล์ write-back ของเครื่องลูกที่ค้างบนเครื่องแม่
 - จัดการ session ของลูกค้า (ไฟล์และการล็อกอินที่เก็บบน HDD ของเครื่องลูก) **ทดลอง**
 
-CCU ทุกเครื่องเปิดสเปกฉบับเครื่องอ่านไว้ที่ `GET /api/v1/docs` (JSON) และ `GET /llms.txt` (Markdown เหมาะให้ AI อ่าน) ไม่ต้องใช้คีย์
+### เอกสารฉบับที่ตรงกับโปรแกรมของร้านเสมอ
+
+เอกสารหน้านี้เป็นฉบับอ่านง่าย ฉบับที่ตรงกับเวอร์ชันที่ร้านใช้อยู่จริงฝังอยู่ในโปรแกรม เปิดได้โดยไม่ต้องใช้คีย์ ทั้งที่เครื่องแม่และที่ hub
+
+| ที่อยู่ | ได้อะไร |
+|---|---|
+| `GET /api/v1/guide.md` | คู่มือสั้นภาษาไทยสำหรับเว็บเช่าเครื่อง (เริ่มอ่านจากตรงนี้) |
+| `GET /api/v1/docs.md` (หรือ `/llms.txt`) | สเปกเต็มเป็น Markdown เหมาะให้ AI อ่าน |
+| `GET /api/v1/docs` | สเปกเดียวกันเป็น JSON |
+
+เจ้าของร้านเปิดอ่าน คัดลอก และดาวน์โหลดไฟล์ทั้งสองได้ที่หน้า **ตั้งค่า > เอกสารเว็บนอก** โดยที่อยู่ของร้านถูกเติมให้แล้ว ถ้าเอกสารหน้านี้กับของในโปรแกรมต่างกัน ให้เชื่อของในโปรแกรม
 
 [กลับไปหน้าหลัก](../README.md)
 
@@ -25,9 +39,11 @@ CCU ทุกเครื่องเปิดสเปกฉบับเคร�
 ## 1. สิ่งที่ API นี้ทำและไม่ทำ
 
 - **ค่าทุกอย่างของเครื่องลูกถูกอ่านตอนบูตเท่านั้น** เขียนตอนเครื่องเปิดอยู่จะสำเร็จ แต่เครื่องไม่เห็นจนกว่าจะรีบูต ลำดับที่ถูกคือ ตั้งค่าก่อน แล้วค่อยเปิดเครื่อง
-- เขียนได้เฉพาะ `imageId`, `configId`, สวิตช์ 4 ตัว (Secure Boot, TPM, HVCI, DMA) และโหมด session ลูกค้า
+- ข้อยกเว้นเดียวคือสวิตช์ **ไม่รีข้อมูล** (`/keep`) ซึ่งมีผลทันทีโดยไม่ต้องรีบูต
+- เขียนได้เฉพาะ `imageId`, `configId`, สวิตช์ 4 ตัว (Secure Boot, TPM, HVCI, DMA), โหมด session ลูกค้า, สวิตช์ไม่รีข้อมูล และโปรไฟล์ลูกค้า
 - **ไม่มี** เรื่องเงิน เวลา สมาชิก VIP หรือการจอง สิ่งเหล่านี้เป็นของเว็บคุณทั้งหมด
-- **ไม่มี** พรีเซ็ตหรือโปรไฟล์ฝั่ง CCU เว็บเก็บพรีเซ็ตของตัวเอง แล้วแปลงเป็นค่าจริง (`imageId`, `configId`, สวิตช์) ก่อนเรียก
+- **ไม่มี** พรีเซ็ตการบูตฝั่ง CCU เว็บเก็บพรีเซ็ตของตัวเอง แล้วแปลงเป็นค่าจริง (`imageId`, `configId`, สวิตช์) ก่อนเรียก
+- **โปรไฟล์ลูกค้า** (`/profiles`) คือข้อมูลของลูกค้าหนึ่งคน (ไฟล์ + การล็อกอิน) ไม่ใช่พรีเซ็ตการบูต CCU รู้แค่ id ชื่อ และข้อมูล โปรไฟล์ไหนเป็นของสมาชิกคนไหน เว็บของคุณเก็บเอง
 - ปิดเครื่องได้ แต่เปิดกลับต้องใช้ Wake-on-LAN (`/wake`) ซึ่งใช้ได้เฉพาะเครื่องที่รองรับ WoL
 - **ไม่มี webhook** ใช้การถาม (polling) จาก backend ของเว็บ
 
@@ -37,7 +53,10 @@ CCU ทุกเครื่องเปิดสเปกฉบับเคร�
 |---|---|---|
 | ผ่าน hub (แนะนำ) | `https://<โดเมน hub>/api/v1/...` | เว็บที่อยู่นอกร้าน หรือร้านหลายสาขา ร้านไม่ต้องเปิดพอร์ต |
 | hub บน IP ตรง | `http://<IP hub>:<พอร์ต>/api/v1/...` | ใน VPN หรือ LAN เดียวกันเท่านั้น (ไม่เข้ารหัส) |
-| ตรงที่เครื่องแม่ | `http://<IP เครื่องแม่>:8800/api/v1/...` | เว็บหรือโปรแกรมในร้าน หรือผ่าน HTTPS tunnel / reverse proxy ของร้านเอง |
+| ตรงที่เครื่องแม่ | `http://<IP เครื่องแม่>:8800/api/v1/...` | เว็บหรือโปรแกรมในร้าน |
+| ที่อยู่ของร้านเอง | `https://<โดเมนของร้าน>/api/v1/...` | ร้านที่เปิด API ของสาขาออกเน็ตเองด้วย HTTPS tunnel (เช่น Cloudflare Tunnel) หรือ reverse proxy |
+
+ร้านที่ใช้แบบสุดท้ายให้ใส่ที่อยู่นั้นที่ **ตั้งค่า > การเชื่อมต่อ > ความปลอดภัยเพิ่มเติม > ที่อยู่ API สำหรับเว็บนอกร้าน** หน้า **เอกสารเว็บนอก** จะใช้ที่อยู่นี้ในตัวอย่างทุกบรรทัด (ช่องว่าง = ใช้ที่อยู่ hub) เว็บที่เรียกที่อยู่ของร้านเองใช้คีย์ `pk_` ที่ออกที่สาขานั้น
 
 ```text
 เว็บภายนอก --HTTPS + คีย์--> [ccu-hub] <==สาขาต่อออกเอง (WebSocket)== [ccu-agent ที่สาขา] --> SP30
@@ -89,8 +108,13 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
 | `machines:write` | ตั้งการบูต (อิมเมจ / คอนฟิก / Secure Boot / TPM / HVCI / DMA) |
 | `machines:power` | เปิดเครื่อง (Wake-on-LAN) |
 | `machines:control` | รีบูต / ปิดเครื่อง (เตะลูกค้าที่นั่งอยู่ออกได้ จึงแยกต่างหาก) |
-| `sessions:read` | ดู session ลูกค้า |
-| `sessions:write` | สั่ง session ลูกค้า: เปิด/ปิดโหมดเก็บ ล้าง (รีบูตได้) ขอสถานะใหม่ |
+| `sessions:read` | ดู session ลูกค้า · ดูสวิตช์ไม่รีข้อมูล · ดูผลเช็คการล้างข้อมูล |
+| `sessions:write` | สั่ง session ลูกค้า: เปิด/ปิดโหมดเก็บ ล้าง (รีบูตได้) ขอสถานะใหม่ · เปิด/ปิด/ล้าง ไม่รีข้อมูล |
+| `writeback:read` | ดูไฟล์ write-back ของเครื่องลูกที่ค้างบนเครื่องแม่ |
+| `profiles:read` | ดูโปรไฟล์ลูกค้าและที่ว่างของที่เก็บ |
+| `profiles:write` | สร้าง เปลี่ยนชื่อ ลบ บันทึก และวางโปรไฟล์ลูกค้า |
+
+คีย์ที่ออกไว้ก่อนมีสิทธิ์ใหม่ไม่ได้สิทธิ์เหล่านี้เอง เจ้าของร้านเพิ่มให้ได้โดยค่าคีย์ไม่เปลี่ยน
 
 ## 4. ศัพท์
 
@@ -107,6 +131,13 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
 | `online` | เครื่องบูตผ่านเครือข่ายและต่อกับเครื่องแม่อยู่ตอนที่ถาม บอกไม่ได้ว่ามีคนนั่ง |
 | `fingerprints` | ลายนิ้วมือค่าในเครื่อง อ่าน 2 ครั้งแล้วเท่ากัน = ไม่มีใครแตะเครื่องระหว่างนั้น (อย่าใช้บอกว่าเขียนสำเร็จ ให้ดูรหัส 200) |
 | `usage` | เวลาเปิดเครื่อง: `online`, `since` (epoch), `onlineSeconds`, `today` {`date`, `onCount`, `onlineSeconds`} นับตั้งแต่เที่ยงคืนเวลาไทย |
+| `running` | สิ่งที่รันอยู่จริงตอนนี้ (อ่านจาก SP) ต่างจาก `bootProfile` ที่เป็นค่าของบูตครั้งถัดไป · `null` = อ่าน SP ไม่ได้ชั่วคราว (ค่าอื่นยังใช้ได้) |
+| `running.connected` | ต่อกับเครื่องแม่อยู่ไหม (`false` = ปิดอยู่ หรือบูต Linux/macOS) |
+| `running.since` / `seconds` | เปิดมาตั้งแต่เมื่อไร (epoch เท่ากับ `usage.since`) และกี่วินาทีแล้ว |
+| `running.connectedAt` / `bootSeconds` | เวลาที่เครื่องต่อกับเครื่องแม่ครั้งล่าสุด (เริ่มนับใหม่เมื่อเครื่องแม่รีสตาร์ตบริการ) · บูตครั้งนี้ใช้กี่วินาที (`0` = ต่อใหม่โดยไม่ได้บูต) |
+| `running.image` | อิมเมจ คอนฟิก และจุดคืนค่าที่บูตอยู่จริง: `imageId`, `imageName`, `configId`, `configName`, `restoreId`, `restoreName` |
+| `running.sameAsBootProfile` | `false` = ค่าที่ตั้งไว้ต่างจากที่รันอยู่ ต้องรีบูตก่อนค่าใหม่จะมีผล |
+| `running.server` / `writeBackDrive` | เครื่องแม่และการ์ดแลนที่เครื่องนี้บูตผ่าน (`ip`, `name`, `nic`, `linkMbps` · `name` และ `nic` เป็น `null` ถ้าเป็นเครื่องแม่อีกเครื่อง) · ไดรฟ์ write-back บนเครื่องแม่ |
 | `doNotPowerOn` | มากับ 500 เท่านั้น ยืนยันไม่ได้ว่าเครื่องถูกตั้งถูกต้อง **ห้ามเปิดเครื่อง** |
 | `idempotentReplay` | `true` = คำตอบนี้คือผลของครั้งแรก (ส่ง `requestId` เดิมซ้ำ) ครั้งนี้ไม่ได้เขียน |
 | `session` | ไฟล์ใน Desktop Downloads Documents Pictures Videos Music + การล็อกอิน Discord Chrome Edge Steam Rockstar FiveM ที่เก็บบน HDD ของเครื่องลูก |
@@ -116,6 +147,13 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
 | `appliesAtNextBoot` | คำสั่ง keep / clear ยังไม่มีผลกับบูตนี้ จะมีผลบูตถัดไป |
 | `reportedAt` / `ageSeconds` / `stale` | เวลาที่เครื่องแม่ได้รายงาน session ล่าสุด · ผ่านมากี่วินาที · เก่ากว่า 10 นาที |
 | `requestedAt` | เวลาที่ CCU ส่งคำสั่ง session ใช้เทียบกับ `reportedAt` ว่าผลมาแล้วหรือยัง |
+| ไม่รีข้อมูล (`on`) | สวิตช์รายเครื่อง `true` = เก็บไฟล์และการล็อกอินของลูกค้าไว้บนเครื่องแม่ ไฟดับก็ไม่หาย · `false` = รีข้อมูลทุกบูตตามปกติ (ค่าเริ่มต้นของทุกเครื่อง) |
+| `lastPushAt` | เวลาที่เครื่องลูกส่งข้อมูลขึ้นเครื่องแม่ล่าสุด (ทุกประมาณ 90 วินาที) |
+| `waitingForBoot` | ข้อมูลชุดใหม่ (หลังล้างหรือวางโปรไฟล์) จะขึ้นตอนบูตครั้งถัดไป |
+| `overLimit` | ข้อมูลของเครื่องนี้เกินขนาดที่ร้านตั้ง (ค่าเริ่มต้น 20 GB ต่อเครื่อง) เครื่องหยุดส่งไฟล์ใหม่ |
+| `store` | ที่เก็บบนเครื่องแม่: `freeBytes`, `totalBytes`, `trashBytes`, `limitGb`, `lowSpace` |
+| โปรไฟล์ (`profile`) | ข้อมูลของลูกค้าหนึ่งคนบนเครื่องแม่ อ้างด้วย `id` รูป `P-XXXXXXXX` วางลงเครื่องไหนก็ได้ |
+| `verdict` / `cleanSince` | ผลเช็คการล้างข้อมูล: `clean` / `notClean` / `unknown` · เวลาที่ write-back ของไดรฟ์ C: ถูกสร้างใหม่ |
 
 ## 5. เส้นทางทั้งหมด
 
@@ -124,28 +162,48 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
 - `/api/v1/machines/...` ใช้สาขาแรกของคีย์
 - `/api/v1/branches/{branch}/machines/...` ระบุสาขาเอง (เช่น `/api/v1/branches/b2/images`)
 
-คำตอบของทุกเส้นทางมีช่อง `branch` บอกว่าเป็นของสาขาไหน
+ใส่ `/branches/{branch}` หลัง `/api/v1` ได้กับทุกเส้นทางในตาราง รวมถึง `/keep`, `/profiles`, `/writeback` และ `/refresh-check` คำตอบของทุกเส้นทางมีช่อง `branch` บอกว่าเป็นของสาขาไหน
+
+เส้นทางที่ CCU ของสาขายังไม่มี (สาขาใช้เวอร์ชันเก่ากว่าคอลัมน์ "มีตั้งแต่") ตอบ `404 route_not_found` ให้แจ้งเจ้าของร้านอัปเดตโปรแกรม
 
 ### สรุป
 
-| Method | Path | สิทธิ์ | สำเร็จ |
-|---|---|---|---|
-| GET | `/health` | ไม่ต้องใช้คีย์ | 200 |
-| GET | `/api/v1/docs` · `/llms.txt` · `/api/v1/docs.md` | ไม่ต้องใช้คีย์ | 200 |
-| GET | `/api/v1/branches` | `machines:read` | 200 |
-| GET | `/api/v1/branches/{branch}` | `machines:read` | 200 |
-| GET | `/api/v1/images` | `machines:read` | 200 |
-| GET | `/api/v1/machines` | `machines:read` | 200 |
-| GET | `/api/v1/machines/{machine}` | `machines:read` | 200 |
-| POST | `/api/v1/machines/{machine}/boot-profile` | `machines:write` | 200 |
-| POST | `/api/v1/machines/{machine}/wake` | `machines:power` | 202 (ส่งแล้ว) / 200 (เปิดอยู่แล้ว) |
-| POST | `/api/v1/machines/{machine}/restart` | `machines:control` | 202 |
-| POST | `/api/v1/machines/{machine}/shutdown` | `machines:control` | 202 |
-| GET | `/api/v1/sessions` | `sessions:read` | 200 |
-| GET | `/api/v1/machines/{machine}/session` | `sessions:read` | 200 |
-| POST | `/api/v1/machines/{machine}/session/refresh` | `sessions:write` | 202 |
-| POST | `/api/v1/machines/{machine}/session/clear` | `sessions:write` | 202 |
-| POST | `/api/v1/machines/{machine}/session/keep` | `sessions:write` | 202 |
+| Method | Path | สิทธิ์ | สำเร็จ | มีตั้งแต่ |
+|---|---|---|---|---|
+| GET | `/health` | ไม่ต้องใช้คีย์ | 200 | |
+| GET | `/api/v1/docs` · `/llms.txt` · `/api/v1/docs.md` | ไม่ต้องใช้คีย์ | 200 | |
+| GET | `/api/v1/guide.md` | ไม่ต้องใช้คีย์ | 200 | 1.3.50 |
+| GET | `/api/v1/branches` | `machines:read` | 200 | |
+| GET | `/api/v1/branches/{branch}` | `machines:read` | 200 | |
+| GET | `/api/v1/images` | `machines:read` | 200 | |
+| GET | `/api/v1/machines` | `machines:read` | 200 | `running` 1.3.49 |
+| GET | `/api/v1/machines/{machine}` | `machines:read` | 200 | `running` 1.3.49 |
+| POST | `/api/v1/machines/{machine}/boot-profile` | `machines:write` | 200 | |
+| POST | `/api/v1/machines/{machine}/wake` | `machines:power` | 202 (ส่งแล้ว) / 200 (เปิดอยู่แล้ว) | |
+| POST | `/api/v1/machines/{machine}/restart` | `machines:control` | 202 | |
+| POST | `/api/v1/machines/{machine}/shutdown` | `machines:control` | 202 | |
+| GET | `/api/v1/sessions` | `sessions:read` | 200 | |
+| GET | `/api/v1/machines/{machine}/session` | `sessions:read` | 200 | |
+| POST | `/api/v1/machines/{machine}/session/refresh` | `sessions:write` | 202 | |
+| POST | `/api/v1/machines/{machine}/session/clear` | `sessions:write` | 202 | |
+| POST | `/api/v1/machines/{machine}/session/keep` | `sessions:write` | 202 | |
+| GET | `/api/v1/keep` | `sessions:read` | 200 | 1.3.45 |
+| GET | `/api/v1/machines/{machine}/keep` | `sessions:read` | 200 | 1.3.45 |
+| POST | `/api/v1/machines/{machine}/keep` | `sessions:write` | 200 | 1.3.45 |
+| POST | `/api/v1/machines/{machine}/keep/clear` | `sessions:write` | 200 | 1.3.45 |
+| GET | `/api/v1/profiles` | `profiles:read` | 200 | 1.3.45 |
+| POST | `/api/v1/profiles` | `profiles:write` | 200 | 1.3.45 |
+| GET | `/api/v1/profiles/{id}` | `profiles:read` | 200 | 1.3.45 |
+| POST | `/api/v1/profiles/{id}/rename` | `profiles:write` | 200 | 1.3.45 |
+| POST | `/api/v1/profiles/{id}/delete` | `profiles:write` | 200 | 1.3.45 |
+| POST | `/api/v1/profiles/{id}/save` | `profiles:write` | 200 | 1.3.45 |
+| POST | `/api/v1/profiles/{id}/load` | `profiles:write` | 200 | 1.3.45 |
+| GET | `/api/v1/writeback` | `writeback:read` | 200 | 1.3.44 |
+| GET | `/api/v1/machines/{machine}/writeback` | `writeback:read` | 200 | 1.3.44 |
+| GET | `/api/v1/refresh-check` | `sessions:read` | 200 | 1.3.53 |
+| GET | `/api/v1/machines/{machine}/refresh-check` | `sessions:read` | 200 | 1.3.53 |
+
+ช่อง "มีตั้งแต่" ที่ว่าง = มีมาก่อนเวอร์ชัน 1.3.44
 
 ### `GET /health`
 
@@ -169,10 +227,10 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
 
 ### `GET /api/v1/machines`
 
-เครื่องทั้งหมดที่คีย์แตะได้ พร้อม `usage` (อ่าน ~80 เครื่องใช้เวลาราว 1 วินาที ควรแคชฝั่งผู้เรียก)
+เครื่องทั้งหมดที่คีย์แตะได้ พร้อม `usage` และ `running` แบบเดียวกับของเครื่องเดียว ดึงครั้งเดียวได้ทั้งหน้าจอ (อ่าน ~80 เครื่องใช้เวลาราว 1 วินาที ควรแคชฝั่งผู้เรียก)
 
 ```json
-{ "machines": [ { "machine": "PC01", "online": false, "clientIp": "192.168.1.101" } ] }
+{ "machines": [ { "machine": "PC01", "online": false, "clientIp": "192.168.1.101", "running": { "connected": false } } ] }
 ```
 
 ### `GET /api/v1/machines/{machine}`
@@ -192,9 +250,22 @@ X-Api-Key: pk_xxxxxxxx.xxxxxxxxxxxxxxxx
   "usage": {
     "online": true, "since": 1790450000, "onlineSeconds": 5400,
     "today": { "date": "2026-12-20", "onCount": 2, "onlineSeconds": 18000 }
+  },
+  "running": {
+    "connected": true, "since": 1790450000, "seconds": 5400,
+    "connectedAt": 1790450055, "bootSeconds": 38,
+    "image": { "imageId": 8, "imageName": "win11", "configId": 2, "configName": "1",
+               "restoreId": 3, "restoreName": "อัปเดตล่าสุด" },
+    "sameAsBootProfile": true,
+    "server": { "ip": "192.168.1.10", "name": "SERVER01", "nic": "LAN 1", "linkMbps": 10000 },
+    "writeBackDrive": "D"
   }
 }
 ```
+
+- `running` คือสิ่งที่รันอยู่จริงตอนนี้ ส่วน `bootProfile` คือค่าของบูตครั้งถัดไป `sameAsBootProfile:false` = ตั้งค่าใหม่ไว้แล้วแต่เครื่องยังไม่ได้รีบูต
+- ใช้ `running.seconds` แสดงว่าลูกค้าเปิดเครื่องมานานเท่าไร และ `running.image` ยืนยันว่าเครื่องบูตอิมเมจที่ลูกค้าเลือกจริง
+- CCU อ่าน SP ไม่เกิน 1 ครั้งต่อ 5 วินาที ไม่ว่าจะมีกี่เว็บเรียก ถามซ้ำภายใน 5 วินาทีได้ค่าเดิม · `running` เป็น `null` = อ่าน SP ไม่ได้ชั่วคราว ค่าอื่นยังใช้ได้
 
 ### `POST /api/v1/machines/{machine}/boot-profile`
 
@@ -297,6 +368,167 @@ Response 200
 
 คำสั่ง session ทั้ง 3 ตัว: เครื่องปิดอยู่ = `409 machine_offline` · เครื่องบูต Linux/macOS อยู่ = `409 session_unsupported` · สาขาไม่มี OSYNC = `404 no_osync`
 
+### ไม่รีข้อมูล (ไฟดับข้อมูลไม่หาย)
+
+สวิตช์รายเครื่อง เมื่อเปิด เครื่องลูกส่งไฟล์ของลูกค้า (Desktop, Documents, Downloads, Pictures, Videos, Music) และการล็อกอิน (Discord, Chrome, Edge, Steam, FiveM) ขึ้นเครื่องแม่ทุกประมาณ 90 วินาที บูตครั้งต่อไปข้อมูลถูกวางคืนก่อนลูกค้าล็อกอิน ไฟดับหรือเครื่องดับหายได้ไม่เกินรอบล่าสุด
+
+- ข้อมูลเก็บบนดิสก์ write-back ของเครื่องแม่ (ไม่ใช่ดิสก์เกมที่แชร์ให้เครื่องลูก) ต่างจาก session ลูกค้าข้างบนที่เก็บบน HDD ของเครื่องลูก **อย่าเปิดทั้งสองแบบกับเครื่องเดียวกัน**
+- ร้านต้องติดตั้งเกมเมนูเครื่องลูก (OSYNC) เพราะตัวส่งข้อมูลอยู่ในชุดนั้น
+- ใช้ได้กับเครื่องที่บูต Windows เท่านั้น เครื่องที่บูต Linux/macOS ตอบ `409 keep_unsupported`
+- ทุกเครื่องเริ่มที่ปิด (รีข้อมูลทุกบูตตามปกติ)
+- ตัวอย่าง JSON ในหัวข้อนี้และหัวข้อถัดไปย่อบางช่องไว้ ฉบับเต็มดูที่ `/api/v1/docs.md` ของร้าน
+
+#### `GET /api/v1/keep` และ `GET /api/v1/machines/{machine}/keep`
+
+```json
+{
+  "branch": "b1",
+  "store": { "root": "D:\\CCU-Keep", "freeBytes": 201000000000, "totalBytes": 480000000000, "trashBytes": 0,
+             "error": null, "limitGb": 20, "limitBytes": 21474836480, "minFreeGb": 30,
+             "intervalSec": 90, "port": 4680, "lowSpace": false },
+  "usedBytes": 734003200,
+  "machines": [
+    {
+      "machine": "PC01", "ip": "192.168.1.101", "online": true, "linux": false, "known": true,
+      "on": true, "mode": "keep", "waitingForBoot": false,
+      "bytes": 734003200, "files": 1840,
+      "lastPushAt": 1797790090, "lastPushFiles": 12, "lastRestoreAt": 1797789900,
+      "overLimit": false, "lastError": null, "profile": "P-7KQ2M9XA",
+      "changedAt": 1797789000, "changedBy": "v1:เว็บเช่า",
+      "hddFreeBytes": 412000000000, "hddTotalBytes": 500000000000
+    }
+  ],
+  "profiles": [ ]
+}
+```
+
+- `GET /api/v1/machines/{machine}/keep` คืนหนึ่งแถวของ `machines` พร้อม `branch`
+- `bytes` / `files` = ข้อมูลของลูกค้าที่เก็บอยู่ตอนนี้ · `hddFreeBytes` = ที่ว่างบน HDD ของเครื่องลูกจากรายงานล่าสุด
+- `store.lowSpace:true` = ที่เก็บบนเครื่องแม่ใกล้เต็ม แจ้งเจ้าของร้าน
+- `profiles` มาด้วยเมื่อคีย์มี `profiles:read`
+
+#### `POST /api/v1/machines/{machine}/keep`
+
+เปิดหรือปิดสวิตช์ **มีผลทันที ไม่ต้องรีบูต** เครื่องที่ปิดอยู่ก็ตั้งได้ (ค่าอยู่บนเครื่องแม่ เครื่องอ่านตอนบูต)
+
+| Body | ผล |
+|---|---|
+| `{"on": true}` | เครื่องเริ่มเก็บข้อมูลของลูกค้าขึ้นเครื่องแม่ทันที |
+| `{"on": false, "clear": true}` | ปิด และย้ายข้อมูลที่เก็บไว้ไปถังขยะ (ลบจริงหลัง 3 วัน) ลูกค้าคนถัดไปไม่เห็น |
+| `{"on": false, "clear": false}` | ปิด แต่เก็บข้อมูลไว้ เปิดอีกครั้งแล้วข้อมูลเดิมกลับมาตอนบูต |
+
+- `on:false` ต้องส่ง `clear` ด้วยเสมอ ไม่ส่ง = `400 field_required`
+- ยืนยันด้วย `GET .../keep`: `on` ตรงกับที่สั่ง และ `lastPushAt` ขยับ (เมื่อเปิด)
+
+```json
+{ "ok": true, "machine": "PC01", "on": false, "changed": true, "cleared": true, "branch": "b1" }
+```
+
+#### `POST /api/v1/machines/{machine}/keep/clear`
+
+ล้างข้อมูลของลูกค้าตอนนี้ **สวิตช์ยังเปิด** ไว้ให้ลูกค้าคนถัดไป ข้อมูลย้ายไปถังขยะ 3 วัน
+
+- body ไม่บังคับ: `{"reboot": true}` = รีบูตเครื่องให้กลับมาสะอาดเดี๋ยวนี้ (เตะลูกค้าที่นั่งอยู่ออก) · ไม่รีบูต = เครื่องสะอาดตอนบูตครั้งถัดไป ระหว่างนี้ไม่เก็บของใหม่
+
+```json
+{ "ok": true, "machine": "PC01", "cleared": true, "reboot": true, "branch": "b1",
+  "note": "ล้างข้อมูลแล้ว เครื่องกำลังรีบูตเป็นเครื่องสะอาด" }
+```
+
+### โปรไฟล์ลูกค้า
+
+โปรไฟล์ = ข้อมูลของลูกค้าหนึ่งคน (ไฟล์ + การล็อกอิน) เก็บบนเครื่องแม่ อ้างด้วย `id` รูป `P-XXXXXXXX` บันทึกจากเครื่องหนึ่งแล้ววางลงเครื่องไหนก็ได้ **เก็บ `id` ไว้กับสมาชิกในระบบของคุณ** CCU ไม่รู้ว่าโปรไฟล์ไหนเป็นของใคร
+
+| Method | Path | Body | ทำอะไร |
+|---|---|---|---|
+| GET | `/api/v1/profiles` | | โปรไฟล์ทั้งหมด + `store` (ที่ว่างบนเครื่องแม่) |
+| POST | `/api/v1/profiles` | `{"name": "สมาชิก 1024"}` | สร้างโปรไฟล์ว่าง ได้ `id` ใหม่ (`name` 1 ถึง 60 ตัวอักษร) |
+| GET | `/api/v1/profiles/{id}` | | โปรไฟล์เดียว |
+| POST | `/api/v1/profiles/{id}/rename` | `{"name": "..."}` | เปลี่ยนชื่อ `id` ไม่เปลี่ยน |
+| POST | `/api/v1/profiles/{id}/delete` | | ย้ายไปถังขยะ ลบจริงหลัง 3 วัน (เจ้าของร้านกู้คืนได้ในช่วงนั้น) |
+| POST | `/api/v1/profiles/{id}/save` | `{"machine": "PC01", "syncFirst": true}` | บันทึกข้อมูลของเครื่องลงโปรไฟล์ |
+| POST | `/api/v1/profiles/{id}/load` | `{"machine": "PC02", "reboot": true}` | วางโปรไฟล์ลงเครื่อง |
+
+```json
+{
+  "ok": true,
+  "profile": { "id": "P-7KQ2M9XA", "name": "สมาชิก 1024", "createdAt": 1797780000,
+               "savedAt": 1797790100, "savedFrom": "PC01", "loadedAt": null, "loadedTo": null,
+               "bytes": 734003200, "files": 1840 },
+  "machine": "PC01", "synced": true, "dataFrom": 1797790095, "oldContentTrash": null, "branch": "b1"
+}
+```
+
+- **`save`**: เครื่องต้องเปิดไม่รีข้อมูลอยู่ ไม่เปิด = `409 keep_off` · `syncFirst` (ค่าเริ่มต้น `true`) = ถ้าเครื่องเปิดอยู่ ให้ส่งข้อมูลล่าสุดก่อน รอไม่เกิน 45 วินาที · ข้อมูลเดิมของโปรไฟล์ย้ายไปถังขยะ · `dataFrom` = เวลาที่ข้อมูลชุดนี้ขึ้นเครื่องแม่
+- **`load`**: ข้อมูลเดิมของเครื่องนั้นบนเครื่องแม่ย้ายไปถังขยะ ใส่ข้อมูลของโปรไฟล์แทน และ **เปิดไม่รีข้อมูลให้เครื่องนั้น** · `reboot:true` = รีบูตเดี๋ยวนี้ ข้อมูลอยู่บนเครื่องก่อนลูกค้าล็อกอิน (เตะคนที่นั่งอยู่ออก) · `reboot:false` = ข้อมูลขึ้นตอนบูตครั้งถัดไป เช่นเครื่องปิดอยู่ให้สั่ง `/wake` ต่อ
+- คีย์ต้องมีเครื่องนั้นในรายการด้วย ไม่มี = `403 machine_not_allowed` · ไม่มี `id` นี้ = `404 profile_not_found`
+
+### write-back ที่ค้างบนเครื่องแม่
+
+#### `GET /api/v1/writeback` และ `GET /api/v1/machines/{machine}/writeback`
+
+ไฟล์ write-back ของเครื่องลูกที่ SP เก็บไว้บนดิสก์เขียนกลับของเครื่องแม่ อ่านอย่างเดียวจากรายชื่อไฟล์ (ไม่เปิดไฟล์) อ่านใหม่ไม่เกินทุก 10 วินาที
+
+```json
+{
+  "branch": "b1", "scannedAt": 1797786010,
+  "disks": [ { "drive": "D", "folder": "D:\\kwrite", "found": true, "files": 9,
+               "bytes": 4230000000, "freeBytes": 812000000000, "totalBytes": 1000000000000 } ],
+  "totals": { "files": 9, "bytes": 4230000000, "pcs": 1, "inUseBytes": 4230000000,
+              "superBytes": 0, "leftoverBytes": 0, "orphanBytes": 0, "unknownBytes": 0 },
+  "pcs": [ { "machine": "PC01", "ip": "192.168.1.101", "online": true, "status": "inUse",
+             "bytes": 4230000000, "systemBytes": 4176344000, "files": 9, "drives": ["D"], "newest": 1797786000 } ],
+  "files": [ { "drive": "D", "ip": "192.168.1.101", "machine": "PC01", "kind": "system",
+               "image": 8, "config": 2, "path": "D:\\kwrite\\192.168.1.101_8_2.rpd",
+               "bytes": 4176344000, "dataBytes": 4175513600, "indexBytes": 830400,
+               "modified": 1797786000, "created": 1797782400, "status": "inUse" } ],
+  "keepSupported": false
+}
+```
+
+| ช่อง | ค่า |
+|---|---|
+| `kind` | `system` = ไดรฟ์ C: ของอิมเมจ · `game` = ดิสก์เกม · `userDisk` = ดิสก์ไดรเวอร์ของ SP |
+| `status` | `inUse` = เครื่องเปิดอยู่ ไฟล์ของบูตที่กำลังใช้ · `leftover` = เครื่องปิดแล้ว SP ลบตอนเครื่องนั้นบูตครั้งถัดไป · `super` = เครื่องอยู่ในโหมด Super · `orphan` = ไม่มีเครื่อง IP นี้ใน SP · `unknown` = อ่านสถานะเครื่องไม่ได้ |
+| `bytes` | `dataBytes` + `indexBytes` |
+| `modified` / `created` | เขียนล่าสุด / สร้างเมื่อไร (epoch วินาที · `created` มีตั้งแต่ 1.3.53) |
+
+- เส้นทางของเครื่องเดียวคืน `files` รูปเดียวกัน พร้อม `bytes` รวมและ `status` ของเครื่อง · เครื่องที่ไม่มีไฟล์ค้างได้ `files: []`, `bytes: 0`, `status: null`
+- `keepSupported` เป็น `false` เสมอ: SP ลบ write-back ทุกครั้งที่เครื่องบูต จึงใช้ write-back เก็บข้อมูลลูกค้าไม่ได้ ให้ใช้ไม่รีข้อมูลหรือ session ลูกค้าแทน
+
+### เช็คการล้างข้อมูล
+
+#### `GET /api/v1/refresh-check` และ `GET /api/v1/machines/{machine}/refresh-check`
+
+อ่านอย่างเดียว ไม่ล้างอะไร ใช้ก่อนส่งเครื่องให้ลูกค้าคนต่อไป ว่าข้อมูลของลูกค้าคนก่อนหายจริง ดู 3 ที่
+
+| `key` | ดูอะไร |
+|---|---|
+| `writeback` | ไฟล์ write-back ของเครื่องบนเครื่องแม่ (SP สร้างใหม่ทุกบูต `at` = เวลาที่สร้าง) |
+| `hddSession` | session ใน HDD ของเครื่องลูก |
+| `masterKeep` | ไม่รีข้อมูล (สำเนาบนเครื่องแม่) |
+
+```json
+{
+  "branch": "b1", "machine": "PC01", "clientIp": "192.168.1.101", "online": true,
+  "verdict": "clean", "verdictLabel": "ล้างข้อมูลแล้ว", "cleanSince": 1798019467, "checkedAt": 1798019700,
+  "checks": [
+    { "key": "writeback", "title": "write-back บนเครื่องแม่ (SP)", "ok": true,
+      "detail": "SP สร้างไฟล์ใหม่ตอนบูตรอบนี้ ข้อมูลก่อนบูตถูกลบแล้ว (ตอนนี้ 1.2 GB)", "at": 1798019467, "bytes": 1268000000 },
+    { "key": "hddSession", "title": "session ใน HDD เครื่องลูก", "ok": true,
+      "detail": "โหมดเก็บ session ปิดอยู่", "at": 1798019680, "bytes": 0 },
+    { "key": "masterKeep", "title": "ไม่รีข้อมูล (สำเนาบนเครื่องแม่)", "ok": true,
+      "detail": "ปิดอยู่ (รีข้อมูลทุกบูตตามปกติ)", "at": null, "bytes": 0 }
+  ]
+}
+```
+
+- `ok`: `true` = ไม่มีข้อมูลเก่า · `false` = มีข้อมูลที่จะกลับมาหลังบูต · `null` = บอกไม่ได้ (ไม่มีรายงาน อ่าน SP ไม่ได้ หรือเครื่องบูต Linux)
+- `verdict`: `clean` = ทุกข้อ `true` · `notClean` = มีข้อใด `false` · `unknown` = ไม่มี `false` แต่มีข้อที่บอกไม่ได้
+- `cleanSince` = เวลาที่ write-back ของไดรฟ์ C: ถูกสร้าง (`null` = ไม่มีไฟล์) เทียบกับเวลาที่ลูกค้าคนก่อนหมดเวลา: `cleanSince` หลังเวลานั้น = รีบูตล้างแล้ว
+- เครื่องที่ปิดอยู่และมีไฟล์ค้างได้ `ok:true` เพราะ SP ลบตอนบูตครั้งถัดไป ก่อนลูกค้าคนต่อไปใช้
+- `/api/v1/refresh-check` คืน `{ "branch": "...", "machines": [ ...แบบข้างบน... ] }` ทุกเครื่องที่คีย์ดูได้
+
 ## 6. รหัสตอบกลับและข้อผิดพลาด
 
 ทุกคำตอบที่ไม่ใช่ 2xx มีรูปนี้ ให้โปรแกรมแยกกรณีด้วย `code` (คงที่ตลอด v1) อย่าใช้ข้อความ
@@ -313,7 +545,7 @@ Response 200
 | 401 | คีย์ใช้ไม่ได้ | หยุด แจ้งเจ้าของร้าน ห้ามวนลองซ้ำ |
 | 403 | คีย์ไม่มีสิทธิ์ / เครื่องไม่อยู่ในรายการของคีย์ / โดเมนไม่ได้รับอนุญาต | หยุด ให้เจ้าของร้านเพิ่มสิทธิ์ |
 | 404 | ไม่พบเส้นทาง / สาขา / เครื่อง | ตรวจชื่อ |
-| 409 | `/wake` ปลุกไม่ได้ · คำสั่ง session: เครื่องปิด หรือบูต Linux/macOS อยู่ | ดู `code` |
+| 409 | `/wake` ปลุกไม่ได้ · คำสั่ง session: เครื่องปิด หรือบูต Linux/macOS อยู่ · ไม่รีข้อมูล / โปรไฟล์: เครื่องบูต Linux/macOS อยู่ หรือเครื่องยังไม่ได้เปิดไม่รีข้อมูล | ดู `code` |
 | 429 | ถี่เกินไป | รอตามข้อความ |
 | 500 | ยืนยันไม่ได้ว่าเครื่องถูกตั้งถูกต้อง มี `doNotPowerOn: true` | **ห้ามเปิดเครื่อง** อ่านค่าเครื่องก่อน แล้วเขียนใหม่ได้ |
 | 501 | CCU ของสาขาเป็นเวอร์ชันเก่าที่ยังไม่มีคำสั่งนี้ | แจ้งเจ้าของร้านให้อัปเดต |
@@ -345,6 +577,9 @@ Response 200
 | `mac_unknown` | 409 | CCU ไม่มี MAC ของเครื่อง ปลุกไม่ได้ |
 | `machine_offline` | 409 | คำสั่ง session: เครื่องปิดอยู่ |
 | `session_unsupported` | 409 | คำสั่ง session: เครื่องบูต Linux/macOS อยู่ |
+| `keep_off` | 409 | บันทึกโปรไฟล์: เครื่องนี้ไม่ได้เปิดไม่รีข้อมูล จึงไม่มีข้อมูลบนเครื่องแม่ เปิดก่อน รอ `lastPushAt` แล้วบันทึกใหม่ |
+| `keep_unsupported` | 409 | ไม่รีข้อมูล / โปรไฟล์: เครื่องบูต Linux/macOS อยู่ ใช้ได้กับ Windows เท่านั้น |
+| `profile_not_found` | 404 | ไม่มีโปรไฟล์ `id` นี้ (หรือถูกลบแล้ว) |
 | `too_soon` | 429 | `/session/refresh` ถี่เกิน 1 ครั้งต่อ 30 วินาทีต่อเครื่อง |
 | `write_not_confirmed` | 500 | ยืนยันไม่ได้ว่าเครื่องถูกตั้งถูกต้อง ห้ามเปิดเครื่อง |
 | `not_implemented` | 501 | CCU ของสาขาเก่าเกินไป |
@@ -389,6 +624,29 @@ Response 200
 3. หมดเวลาเช่า → `POST .../session/clear {"reboot": true}` เครื่องรีบูตแล้วกลับมาสะอาด
 4. ยืนยันว่าล้างแล้วก่อนรับลูกค้าคนต่อไป (`clearPending:false`, `state:"new"`)
 
+แบบนี้เก็บบน HDD ของเครื่องลูก ใช้กับเครื่องที่มี HDD เท่านั้น ร้านที่อยากให้ข้อมูลตามลูกค้าไปเครื่องอื่นได้ ใช้ไม่รีข้อมูลและโปรไฟล์ในหัวข้อถัดไป
+
+### ไม่รีข้อมูล และโปรไฟล์ลูกค้า
+
+1. เริ่มเวลาเช่า: `POST /api/v1/machines/{machine}/keep {"on": true}` มีผลทันที ไม่ต้องรีบูต เครื่องส่งข้อมูลขึ้นเครื่องแม่ทุกประมาณ 90 วินาที (ดู `lastPushAt`)
+2. ไฟดับ เครื่องดับ หรือรีบูตระหว่างเช่า → บูตกลับมาข้อมูลอยู่ครบ (หายได้ไม่เกินรอบล่าสุด) ไม่ต้องสั่งอะไร
+3. ลูกค้าอยากเก็บไว้ใช้ครั้งหน้า: `POST /api/v1/profiles {"name": "..."}` ได้ `id` → `POST /api/v1/profiles/{id}/save {"machine": "..."}` แล้วเก็บ `id` ไว้กับสมาชิกในเว็บของคุณ
+4. หมดเวลาเช่า เลือกอย่างใดอย่างหนึ่ง
+   - `POST /api/v1/machines/{machine}/keep {"on": false, "clear": true}` กลับเป็นเครื่องสะอาดทุกบูต
+   - `POST /api/v1/machines/{machine}/keep/clear {"reboot": true}` ล้าง แต่เปิดสวิตช์ไว้ให้คนถัดไป
+5. ลูกค้าเดิมกลับมา เครื่องไหนก็ได้: `POST /api/v1/profiles/{id}/load {"machine": "...", "reboot": true}` เครื่องรีบูตแล้วข้อมูลของลูกค้าอยู่บนเครื่อง
+6. ทุกคำสั่งเขียนถูกบันทึกใน audit log ของร้าน รวมคำสั่งที่ถูกปฏิเสธ
+
+### ก่อนส่งเครื่องให้ลูกค้าคนต่อไป: เช็คว่าล้างข้อมูลแล้ว
+
+1. หลังหมดเวลา (ปิดไม่รีข้อมูลหรือล้าง session แล้วรีสตาร์ต) รอเครื่อง `online`
+2. `GET /api/v1/machines/{machine}/refresh-check` → `verdict:"clean"` และ `cleanSince` หลังเวลาหมดเวลาของลูกค้าคนก่อน = ส่งเครื่องต่อได้
+3. `verdict:"notClean"` → ดู `checks[]` ข้อที่ `ok:false`
+   - `hddSession` → `POST .../session/clear {"reboot": true}`
+   - `masterKeep` → `POST .../keep {"on": false, "clear": true}` แล้ว `POST .../restart`
+   - `writeback` → เครื่องอยู่โหมด Super ให้ร้านจัดการ
+4. `verdict:"unknown"` → ข้อที่ `ok:null` ไม่มีข้อมูลพอ เรียก `POST .../session/refresh` แล้วเช็คใหม่ หรือให้ร้านดู
+
 ### กับดักที่พบบ่อย
 
 1. เก็บ `configId` โดยไม่มี `imageId` คู่กัน (`configId` 1 ของคนละอิมเมจคือคนละอย่าง)
@@ -415,6 +673,23 @@ curl -s -X POST -H "X-Partner-Key: $KEY" "$BASE/api/v1/machines/PC01/restart"
 
 curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"reboot":true}' "$BASE/api/v1/machines/PC01/session/clear"
+
+# ไม่รีข้อมูล: เปิดตอนเริ่มเช่า บันทึกเป็นโปรไฟล์ แล้วปิดพร้อมล้างตอนหมดเวลา
+curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"on":true}' "$BASE/api/v1/machines/PC01/keep"
+curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"name":"สมาชิก 1024"}' "$BASE/api/v1/profiles"
+curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"machine":"PC01"}' "$BASE/api/v1/profiles/P-7KQ2M9XA/save"
+curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"on":false,"clear":true}' "$BASE/api/v1/machines/PC01/keep"
+
+# ก่อนส่งเครื่องให้ลูกค้าคนต่อไป
+curl -s -H "X-Partner-Key: $KEY" "$BASE/api/v1/machines/PC01/refresh-check"
+
+# เอกสารฉบับที่ตรงกับโปรแกรมของร้าน (ไม่ต้องใช้คีย์)
+curl -s "$BASE/api/v1/guide.md"
+curl -s "$BASE/api/v1/docs.md"
 ```
 
 ## 8. สัญญาความเข้ากันได้
@@ -431,4 +706,5 @@ curl -s -X POST -H "X-Partner-Key: $KEY" -H "Content-Type: application/json" \
 - **อย่าเปิดพอร์ต 8800 ออกอินเทอร์เน็ต** ใช้ hub ผ่าน HTTPS หรือ HTTPS tunnel / reverse proxy (ถ้าใช้ nginx ให้เขียน IP จริงทับ header เสมอ เช่น `proxy_set_header X-Real-IP $remote_addr;`)
 - **ใช้คีย์ `pk_` ที่สิทธิ์น้อยที่สุด** เว็บที่แค่แสดงเครื่องว่างใช้ `machines:read` อย่างเดียว ตั้งวันหมดอายุ และจำกัดเครื่องหรือโซน
 - **เปลี่ยนคีย์เป็นรอบ** ออกคีย์ใหม่ → ให้เว็บเปลี่ยน → เพิกถอนคีย์เก่า (ไม่มีช่วงที่ระบบใช้ไม่ได้) · คีย์หลุด: เพิกถอนทันที แล้วดูแท็บ ประวัติ
+- **โปรไฟล์ลูกค้ามีการล็อกอินของลูกค้าอยู่ข้างใน** วางผิดเครื่อง = คนอื่นได้บัญชีของลูกค้า ให้สิทธิ์ `profiles:write` เฉพาะ backend ที่จำเป็น และผูก `id` ของโปรไฟล์กับสมาชิกในระบบของคุณให้แน่นอนก่อนสั่ง `load`
 - **ทุกคำสั่งถูกบันทึก** ใน audit log ของ CCU พร้อมคีย์ที่ใช้และ IP
