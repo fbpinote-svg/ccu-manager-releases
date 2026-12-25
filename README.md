@@ -327,6 +327,8 @@ flowchart LR
 - ตัวใหม่ไม่ตอบภายในเวลาที่กำหนด = กลับไปใช้ตัวเดิมเอง ค่าตั้งและข้อมูลไม่ถูกแตะ
 - **เครื่องลูกและ SP ไม่ได้รับผลกระทบ** ระหว่างอัปเดต CCU
 - หลังอัปเดต หน้าจอเปลี่ยนเป็นรุ่นใหม่เอง (ถ้ากำลังพิมพ์อยู่จะถามก่อน) และเกมเมนูเครื่องลูกอัปเดตตามเอง ค่าตั้ง รายชื่อเกม และรูปของร้านอยู่ครบ
+- ตั้งแต่ 1.3.62: ไม่ต้องปิดหน้าต่าง CCU Manager ก่อนอัปเดต ไฟล์โปรแกรมเก่าที่ยังเปิดใช้อยู่ถูกพักไว้เป็น `ccu-agent.exe.old` หน้าต่างที่เปิดอยู่ใช้ต่อได้ และไฟล์พักถูกลบเองตอนอัปเดตครั้งถัดไป
+- ตั้งแต่ 1.3.62: ทุกครั้งที่อัปเดต โปรแกรมสร้างทางลัด **CCU Manager** บนเดสก์ท็อปให้ใหม่ และลบทางลัดเก่าบนเดสก์ท็อปที่เปิด `ccu-agent` (ของโฟลเดอร์รุ่นเก่า ไฟล์สำรอง หรือที่ทำซ้ำไว้เอง) ลบเฉพาะไฟล์ทางลัด ไม่ลบโปรแกรมหรือข้อมูล ทางลัดที่ใส่คำสั่งต่อท้ายไว้เองไม่ถูกแตะ
 - ร้านที่ใช้รุ่นเก่า (ตั้งแต่ 1.3.1) กดปุ่มอัปเดตได้ตามปกติ ไม่ต้องวางไฟล์ทับเอง
 
 ## ติดตั้ง
@@ -336,7 +338,7 @@ flowchart LR
 | ไฟล์ | คืออะไร |
 |---|---|
 | `ccu-agent.exe` | ตัวโปรแกรม ไฟล์เดียวจบ (ปุ่มอัปเดตในโปรแกรมโหลดไฟล์นี้) |
-| `CCU-Manager-<เวอร์ชัน>.zip` | ชุดรวม: โฟลเดอร์ `CCU\` (portable), `hub\` (`ccu-hub.exe`), เอกสาร (`docs\`, `CHANGELOG.md`), สคริปต์ทดสอบ (`scripts\`) และ `OSYNC\` (ตัวติดตั้งเกมเมนูเครื่องลูกแบบติดตั้งเอง) |
+| `CCU-Manager-<เวอร์ชัน>.zip` | ชุดรวม: โฟลเดอร์ `CCU\` (portable), `hub\` (`ccu-hub.exe`), คู่มือ (`docs\`), สคริปต์ทดสอบ (`scripts\`) และ `OSYNC\` (ตัวติดตั้งเกมเมนูเครื่องลูกแบบติดตั้งเอง) · ตั้งแต่ 1.3.62 `docs\` มีคู่มือ 6 เล่ม (ติดตั้ง ใช้งาน Portable API เชื่อมเว็บนอก ทดสอบ) และไม่มี `CHANGELOG.md` ใน zip แล้ว: ข่าวของแต่ละรุ่นอยู่ที่หน้า release และในหน้าต่างอัปเดตของโปรแกรม |
 | `ccu-release.json` | รายการของ release: เลขเวอร์ชัน ขนาด และ SHA-256 ของ `ccu-agent.exe` ตัวอัปเดตในโปรแกรมใช้ตรวจไฟล์ที่โหลดมา (โปรแกรมรุ่น 1.3.37 หรือเก่ากว่าต้องมีไฟล์นี้จึงอัปเดตได้) ไม่ต้องดาวน์โหลดเอง |
 | Source code | GitHub ใส่ให้เองทุก release (มีแค่ README/เอกสาร ไม่มีซอร์สของโปรแกรม) |
 
@@ -350,7 +352,7 @@ flowchart LR
 
 | ปุ่ม | เหมาะกับ | ผลลัพธ์ |
 |---|---|---|
-| **ติดตั้ง (แนะนำ)** | ใช้งานจริง | โฟลเดอร์ `C:\CCU` + Windows Service `CCUAgent` เริ่มเองตอนเปิดเครื่อง ปิดหน้าต่างโปรแกรมได้ |
+| **ติดตั้ง (แนะนำ)** | ใช้งานจริง | โฟลเดอร์ `C:\CCU` + Windows Service `CCUAgent` เริ่มเองตอนเปิดเครื่อง ปิดหน้าต่างโปรแกรมได้ · ตั้งแต่ 1.3.62 หน้าต่างโปรแกรมเปิดเองตอนเข้า Windows |
 | **ใช้แบบ Portable** | ลองใช้ / ชั่วคราว / USB | ทำงานเฉพาะตอนเปิดโปรแกรมไว้ ไม่ติดตั้งอะไรลง Windows |
 
 6. หน้าต่าง **คีย์ของสาขา (แสดงครั้งเดียว)** → กด **คัดลอก** แล้วเก็บไว้ในที่ปลอดภัย ใช้เข้าหน้า Manager จากเครื่องอื่น (บนเครื่องแม่โปรแกรมเข้าให้เอง)
@@ -358,6 +360,10 @@ flowchart LR
 
 ตอน "ติดตั้ง" โปรแกรมทำให้เอง: ก๊อปตัวเองไป `C:\CCU`, ตั้งสิทธิ์โฟลเดอร์ (แก้ได้เฉพาะผู้ดูแล), สร้างเซอร์วิส `CCUAgent` (พังแล้วเริ่มใหม่เองใน 5 วินาที), เปิด firewall พอร์ต 8800, สร้างทางลัด **CCU Manager** และรายการใน Settings → Apps
 คีย์ครั้งแรกถูกบันทึกที่ `C:\CCU\data\initial-key.txt` ด้วย เข้าระบบได้แล้วให้ลบไฟล์นี้
+
+ตั้งแต่ 1.3.62 หน้าต่าง **CCU Manager** เปิดเองทุกครั้งที่เข้า Windows (ทางลัดในโฟลเดอร์ Startup ของเครื่อง ตั้งให้ตอนติดตั้ง และตอนอัปเดตมาเป็น 1.3.62 หรือใหม่กว่าครั้งแรก)
+การเปิดเองนี้เหมือนดับเบิลคลิกทางลัด **CCU Manager**: โปรแกรมขอสิทธิ์ผู้ดูแลตอนเปิด เครื่องที่เปิด UAC ไว้จะมีหน้าต่างถาม ให้กด Yes
+ไม่ต้องการ: กด Win+R พิมพ์ `shell:common startup` แล้วลบทางลัด **CCU Manager** โปรแกรมจะไม่สร้างกลับมาอีก · เซอร์วิสเริ่มเองตอนเปิดเครื่องเหมือนเดิม
 
 ใช้ชุด zip แทนได้: แตก `CCU-Manager-<เวอร์ชัน>.zip` แล้วดับเบิลคลิก `CCU\ccu-agent.exe` (มีไฟล์ `portable` อยู่แล้ว ข้อมูลอยู่ใน `CCU\data\`)
 เปลี่ยนจาก Portable เป็นติดตั้งจริงภายหลังได้: หน้า "เครื่องนี้" → **ติดตั้งเป็นเซอร์วิส** (คีย์และค่าตั้งตามไปด้วย)
@@ -375,6 +381,7 @@ flowchart LR
 ```text
 C:\CCU\
   ccu-agent.exe        ตัวโปรแกรม
+  ccu-agent.exe.old    มีเฉพาะหลังอัปเดตตอนเปิดหน้าต่างค้างไว้ (1.3.62+) ลบเองตอนอัปเดตครั้งถัดไป
   data\
     ccu-agent.toml     ค่าตั้ง (พอร์ต, รหัสสาขา, hub)
     ccu-agent.db       คีย์ (เก็บแค่ hash), session, audit, preset
@@ -531,7 +538,7 @@ CCU ต่อพอร์ตของเซอร์วิส SP บนเคร
 | เซอร์วิสหยุดอยู่ หรือหยุดเพราะโปรแกรมล้ม | กด **เริ่มเซอร์วิส** ในแถบแดง หรือเปิด `services.msc` แล้ว Start |
 | เซอร์วิสถูกตั้งเป็น Disabled | `services.msc` → ตั้ง Startup type เป็น Automatic แล้ว Start |
 | กำลังเริ่ม / กำลังรีสตาร์ต | รอสักครู่แล้วกด **อ่านใหม่** (หลังรีสตาร์ต `lwserver64` ปิดพอร์ตไปราว 30 วินาทีแล้วเปิดใหม่ เป็นเรื่องปกติ) |
-| SP ฟังพอร์ตอื่น | CCU หาพอร์ตจริงให้เอง (ดูที่ เซอร์วิส SP) ถ้าหาได้หลายที่จะใช้ค่าที่ตั้งไว้ |
+| SP ฟังพอร์ตอื่น | CCU หาพอร์ตจริงให้เอง (ดูที่ เซอร์วิส SP) ถ้าหาได้หลายที่จะใช้ค่าที่ตั้งไว้ · ตั้งแต่ 1.3.62 ใช้พอร์ตที่หาเจอก็ต่อเมื่อฐานข้อมูลของ SP ตอบที่พอร์ตนั้นจริง ยังไม่ตอบ = ใช้ค่าที่ตั้งไว้ต่อ และบอกว่า SP กำลังเริ่ม |
 | CCU ไม่ได้รันเป็นผู้ดูแลระบบ | เปิดโปรแกรมใหม่แล้วกด Yes ที่ UAC |
 | SP อยู่เครื่องอื่น | CCU ต้องติดตั้งบนเครื่องแม่เครื่องเดียวกับ SP |
 
@@ -559,7 +566,10 @@ CCU ต่อพอร์ตของเซอร์วิส SP บนเคร
 | "อัปเดตไม่สำเร็จ ... จึงย้อนกลับ" | ระบบกลับไปใช้ตัวเดิมแล้ว ใช้งานต่อได้ แจ้งปัญหาพร้อมไฟล์ใน `C:\CCU\data\logs\` |
 | ปุ่มเปิดเครื่องไม่ติด | เครื่องต้องรองรับ Wake-on-LAN ใน BIOS และ CCU ต้องเคยเห็น MAC ของเครื่อง (บูตผ่าน SP อย่างน้อย 1 ครั้ง) |
 | กดติดตั้งเกมเมนูแล้วขึ้น "ติดตั้งไม่สำเร็จ: Cannot find drive" | แก้แล้วใน 1.3.61 อัปเดตโปรแกรมแล้วกดติดตั้งอีกครั้ง การ์ดจะบอกว่าไดรฟ์ไหนเปิดไม่ได้ |
-| แถบ "โปรแกรมเป็น v… แล้ว แต่หน้านี้ยังเป็น v1.3.57" ขึ้นค้าง กด "โหลดหน้าใหม่" แล้วไม่หาย | เกิดกับรุ่น 1.3.58 ถึง 1.3.61: หน้าจอเป็นของรุ่นใหม่แล้ว แต่ติดป้ายเลขรุ่นผิด ใช้งานต่อได้ตามปกติ · จะแก้ในรุ่นถัดไป |
+| แถบ "โปรแกรมเป็น v… แล้ว แต่หน้านี้ยังเป็น v1.3.57" ขึ้นค้าง กด "โหลดหน้าใหม่" แล้วไม่หาย | เกิดกับรุ่น 1.3.58 ถึง 1.3.61 (หน้าจอเป็นของรุ่นใหม่แล้ว แต่ติดป้ายเลขรุ่นผิด ใช้งานได้ตามปกติ) แก้แล้วใน 1.3.62: อัปเดตโปรแกรม แถบจะหายเอง · ร้านที่เปิดหน้าจอผ่าน hub: แถบหายเมื่อ hub อัปเดตเป็น 1.3.62 หรือใหม่กว่าด้วย |
+| หลังรีสตาร์ตเครื่องแม่ ขึ้น "SP ไม่ตอบ" และเครื่องลูกออฟไลน์ทุกเครื่อง ทั้งที่ SP ทำงานปกติ | แก้แล้วใน 1.3.62 (รุ่นเก่า: โปรแกรมเริ่มก่อนที่ SP จะเปิดครบ แล้วไปอ่านผิดพอร์ตค้างอยู่อย่างนั้น) อัปเดตโปรแกรม · ยังไม่ได้อัปเดต: อาการหายเมื่อเริ่ม CCU ใหม่หลัง SP เปิดครบแล้ว (`C:\CCU\ccu-agent.exe service stop` แล้ว `service start`) |
+| อัปเดตไม่สำเร็จ ขึ้น "เขียนทับ ccu-agent.exe ไม่ได้: Access is denied" | เกิดกับเครื่องที่ติดตั้งแบบเซอร์วิสและเปิดหน้าต่าง CCU Manager ค้างไว้ แก้แล้ว: กดอัปเดตเป็น 1.3.62 หรือใหม่กว่าได้เลย ไม่ต้องปิดหน้าต่างก่อน |
+| หน้าต่าง CCU Manager เปิดเองทุกครั้งที่เข้า Windows (ตั้งแต่ 1.3.62) แต่ไม่ต้องการ | กด Win+R พิมพ์ `shell:common startup` แล้วลบทางลัด **CCU Manager** โปรแกรมจะไม่สร้างกลับมาอีก · เซอร์วิสยังเริ่มเองตอนเปิดเครื่องเหมือนเดิม |
 
 ## ติดต่อ / แจ้งปัญหา
 
@@ -588,7 +598,7 @@ CCU Manager เป็น **ฟรีแวร์** (ใช้ฟรี ซอร
 
 - **What it does:** one Thai web console (and desktop window) to manage client PCs, boot images and super mode, games and auto-updates, the client game menu, customer data kept across reboots, GPU drivers (including a driver library shared between shops), SP services, alerts, and multiple branches through an optional hub. A built-in AI helper (9router + FreeLLMAPI, embedded in the exe) can answer questions and, after you confirm, make changes.
 - **Requirements:** a Windows 10/11 server with SP30 installed, administrator rights, TCP port 8800 open on the LAN. WebView2 Runtime (included with Windows 10/11).
-- **Install:** download `ccu-agent.exe` from [Releases](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest), run it as administrator, choose **Install** (Windows service `CCUAgent`, folder `C:\CCU`) or **Portable**, and save the branch key it shows once. Open `http://<server-ip>:8800` from any PC in the shop. Updates install from the **Support** button; each download is checked against its SHA-256 and embedded version, and a failed update rolls back by itself.
+- **Install:** download `ccu-agent.exe` from [Releases](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest), run it as administrator, choose **Install** (Windows service `CCUAgent`, folder `C:\CCU`) or **Portable**, and save the branch key it shows once. Open `http://<server-ip>:8800` from any PC in the shop. Updates install from the **Support** button; each download is checked against its SHA-256 and embedded version, and a failed update rolls back by itself. Since 1.3.62 an installed copy also opens its window at every Windows sign-in (a shortcut in the machine's Startup folder; delete that shortcut to turn it off), and an update no longer needs the window closed.
 - **OSYNC / client game menu** (optional) is the client-side script set: game menu, game sync, boot-time client setup. Since 1.3.58 it installs with one press from inside the program (App Center > "เกมเมนูเครื่องลูก"), reaches the client PCs at boot without changing the image, and updates together with CCU Manager. The release zip still carries a manual installer.
 - **Customer data that survives a reboot** ("ไม่รีข้อมูล") **and customer profiles:** a per-PC switch keeps the customer's files and app sign-ins on the server and puts them back at the next boot; a profile can be saved from one PC and loaded on another. Windows clients with the game menu only.
 - **API for other systems:** a stable v1 REST API for rental / membership / VIP websites: list machines and images, see what each PC is really running, set the boot profile (image + Secure Boot / TPM / HVCI / DMA), wake, restart, shut down, and manage customer data (the keep-data switch, customer profiles, leftover write-back files, a check that the previous customer's data is gone, and the experimental HDD session). API keys (`pk_...`) are scoped (`machines:read`, `machines:write`, `machines:power`, `machines:control`, `sessions:read`, `sessions:write`, `writeback:read`, `profiles:read`, `profiles:write`) and limited to chosen PCs or zones. See [docs/API.md](docs/API.md). Every CCU also serves the documentation of its own version without a key at `/api/v1/guide.md`, `/api/v1/docs.md` (or `/llms.txt`) and `/api/v1/docs`.

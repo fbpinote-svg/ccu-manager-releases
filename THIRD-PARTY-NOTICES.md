@@ -6,8 +6,8 @@ CCU Manager ใช้ซอฟต์แวร์โอเพนซอร์ส�
 CCU Manager uses open-source software and components made by others. This page lists what is inside the released files and under which license.
 The CCU Manager license ([LICENSE.md](LICENSE.md)) does not limit the rights these licenses give you.
 
-ข้อมูล ณ 25 ธ.ค. 2026 (เวอร์ชัน 1.3.61 · รายการไลบรารีอ่านจาก `Cargo.lock` และ `package-lock.json` เมื่อ 20 ธ.ค. หลังเวอร์ชัน 1.3.43 และเทียบซ้ำกับเวอร์ชัน 1.3.61 แล้ว: ไม่มีไลบรารีเพิ่มหรือหาย เวอร์ชันของ Node.js, 9router และ FreeLLMAPI ในชุด AI เท่าเดิม) ตัวเลขอาจเปลี่ยนเล็กน้อยในแต่ละเวอร์ชัน
-As of 25 Dec 2026 (version 1.3.61; library lists read from `Cargo.lock` and `package-lock.json` on 20 Dec after version 1.3.43 and compared again with version 1.3.61: no library added or removed, and the Node.js, 9router and FreeLLMAPI versions of the AI pack are the same). Counts may change slightly between versions.
+ข้อมูล ณ 25 ธ.ค. 2026 (เวอร์ชัน 1.3.62 · รายการไลบรารีอ่านจาก `Cargo.lock` และ `package-lock.json` เมื่อ 20 ธ.ค. หลังเวอร์ชัน 1.3.43 และเทียบซ้ำกับเวอร์ชัน 1.3.62 แล้ว: ไม่มีไลบรารีเพิ่มหรือหาย เวอร์ชันของ Node.js, 9router และ FreeLLMAPI ในชุด AI เท่าเดิม) ตัวเลขอาจเปลี่ยนเล็กน้อยในแต่ละเวอร์ชัน
+As of 25 Dec 2026 (version 1.3.62; library lists read from `Cargo.lock` and `package-lock.json` on 20 Dec after version 1.3.43 and compared again with version 1.3.62: no library added or removed, and the Node.js, 9router and FreeLLMAPI versions of the AI pack are the same). Counts may change slightly between versions.
 
 ## 1. ภาพรวม / Summary
 
